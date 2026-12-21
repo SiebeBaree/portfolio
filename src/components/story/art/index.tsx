@@ -11,6 +11,11 @@ import { Figure } from "./Figure";
 export const ART = {
   entrepreneur: EnkryptifyArt,
   programmer: CoinzArt,
-  driver: () => <Figure photo={karting} />,
-  athlete: () => <Figure photo={gym} />,
+  driver: () => (
+    <Figure
+      photo={karting}
+      alt="Siebe Barée in a racing suit and a white helmet"
+    />
+  ),
+  athlete: () => <Figure photo={gym} alt="Siebe Barée in gym clothes" />,
 } satisfies Record<RoleId, ComponentType>;

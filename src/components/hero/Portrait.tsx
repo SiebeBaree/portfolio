@@ -26,10 +26,10 @@ export function Portrait() {
       >
         <Image
           src={portrait}
-          alt=""
+          alt="Siebe Barée"
           preload
           sizes="(min-aspect-ratio: 5/4) 60vw, 110vw"
-          className="h-full w-auto max-w-none shrink-0 contrast-110 grayscale"
+          className="h-full w-auto max-w-none shrink-0"
         />
       </motion.div>
     </div>

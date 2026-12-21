@@ -3,13 +3,30 @@ import type { Metadata } from "next";
 import { PostList } from "@/components/blog/PostList";
 import { RacingLine } from "@/components/hero/RacingLine";
 import { BOOK } from "@/content/book";
+import { OPEN_GRAPH, SITE } from "@/content/site";
 import { getPostSummaries } from "@/lib/posts";
 
+const TITLE = "Blog by Siebe Barée";
+const DESCRIPTION =
+  "Siebe Barée on building startups, coding with AI and working as a software engineer in Belgium.";
+
 export const metadata: Metadata = {
-  title: "Blog by Siebe Barée",
-  description:
-    "Siebe Barée on building startups, coding with AI and working as a software engineer in Belgium.",
-  alternates: { canonical: "/blog" },
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    ...OPEN_GRAPH,
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/blog",
+    // Setting openGraph here drops the image the home page gets from its file.
+    images: [
+      { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: SITE.name },
+    ],
+  },
+  alternates: {
+    canonical: "/blog",
+    types: { "application/rss+xml": "/blog/feed.xml" },
+  },
 };
 
 export default function BlogPage() {

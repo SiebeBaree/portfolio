@@ -22,7 +22,7 @@ export function Hero() {
 
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <h1 className="sr-only">Who the fuck is Siebe Barée</h1>
+      <h1 className="sr-only">Siebe Barée</h1>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-[clamp(0.5rem,1.2vw,1.25rem)]">
         <Slot
           id="question"

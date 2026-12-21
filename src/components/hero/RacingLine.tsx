@@ -2,11 +2,7 @@
 
 import { type MotionValue, clamp, motion, useTransform } from "motion/react";
 
-const LINES = Array.from({ length: 7 }, (_, i) => ({
-  d: `M-50 ${477 + i * 8} C160 ${454 + i * 9} 414 ${493 + i * 10} 480 ${360 + i * 10} S500 ${210 + i * 7} 589 ${211 + i * 7} S751 ${251 + i * 9} 865 ${177 + i * 7} S1032 ${111 + i * 6} 1240 ${148 + i * 8}`,
-  strokeWidth: i === 0 ? 4 : 1.75,
-  opacity: 1 - i * 0.11,
-}));
+import { RACING_LINES as LINES } from "./racing-lines";
 
 /** How much later each line sets off than the one above it, as a share of the draw. */
 const TRAIL = 0.06;

@@ -6,7 +6,7 @@ export function CoinzArt() {
   return (
     <div className="relative aspect-square w-[min(30cqw,42cqh)] rotate-[22deg]">
       {STACK.map((top) => (
-        <Coin
+        <div
           key={top}
           className="absolute w-full -translate-y-1/4"
           style={{
@@ -15,9 +15,18 @@ export function CoinzArt() {
               top === 0
                 ? "rotate(-18deg) scaleY(.72)"
                 : "scaleY(.63) rotate(-17deg)",
-            filter: "drop-shadow(0 1.5cqw 0 #af5a00)",
           }}
-        />
+        >
+          {/* The side of the coin: its outline again, a step lower. */}
+          <svg
+            viewBox="0 0 192 192"
+            className="absolute inset-0 translate-y-[1.5cqw] fill-[#af5a00]"
+          >
+            <circle cx="96" cy="96.75" r="93.5" />
+            <circle cx="96" cy="93" r="92.25" />
+          </svg>
+          <Coin className="relative block w-full" />
+        </div>
       ))}
     </div>
   );

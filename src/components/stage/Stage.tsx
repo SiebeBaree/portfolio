@@ -19,6 +19,7 @@ import {
   type StageValue,
 } from "./stage-context";
 import {
+  CHAPTER_STOPS,
   EASE_IN_OUT,
   INTRO_DURATION,
   INTRO_HOLD,
@@ -153,6 +154,13 @@ export function Stage({ children }: { children: React.ReactNode }) {
           className="absolute"
           style={{ top: `${(MORPH_SCREENS + 0.1) * 100}svh` }}
         />
+        {CHAPTER_STOPS.map((stop) => (
+          <div
+            key={stop}
+            className="absolute inset-x-0 h-px snap-start snap-always"
+            style={{ top: `${stop * 100}svh` }}
+          />
+        ))}
         <div ref={screen} className="sticky top-0 h-svh overflow-hidden">
           <StageContext
             value={{ intro, morph, story, layout, ready, registerSlot }}

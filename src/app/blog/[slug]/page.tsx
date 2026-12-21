@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 
 import { BackButton } from "@/components/blog/BackButton";
 import { Prose } from "@/components/blog/Prose";
+import { JsonLd } from "@/components/JsonLd";
+import { OPEN_GRAPH, PERSON_ID, SITE } from "@/content/site";
 import { formatDate } from "@/lib/format-date";
 import { getPosts } from "@/lib/posts";
 
@@ -28,21 +30,46 @@ export async function generateMetadata(
   return {
     title: `${post.title} | Siebe Barée`,
     description: post.description,
-    alternates: { canonical: `/blog/${post.slug}` },
+    authors: [{ name: SITE.name, url: SITE.url }],
+    alternates: {
+      canonical: `/blog/${post.slug}`,
+      types: { "application/rss+xml": "/blog/feed.xml" },
+    },
     openGraph: {
+      ...OPEN_GRAPH,
       type: "article",
       title: post.title,
       description: post.description,
+      url: `/blog/${post.slug}`,
       publishedTime: post.date,
+      authors: [SITE.url],
     },
   };
 }
 
 export default async function PostPage(props: PostPageProps) {
   const post = await findPost(props);
+  const url = `${SITE.url}/blog/${post.slug}`;
 
   return (
     <main className="mx-auto max-w-[43rem] py-[clamp(2rem,7svh,5rem)]">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: post.description,
+          datePublished: post.date,
+          url,
+          mainEntityOfPage: url,
+          author: {
+            "@type": "Person",
+            "@id": PERSON_ID,
+            name: SITE.name,
+            url: SITE.url,
+          },
+        }}
+      />
       <article>
         <div className="flex items-baseline justify-between">
           <BackButton />

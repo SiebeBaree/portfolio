@@ -24,7 +24,7 @@ type DeckProps = {
 
 /**
  * One frame that never moves, with a layer per chapter stacked inside it: a
- * card for every role, then the co-founder cards. Moving on wipes the next
+ * card for every role, then the co-founder card. Moving on wipes the next
  * layer up over the current one and reversing the scroll wipes it away.
  */
 export function Deck({ active, live }: DeckProps) {

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Pliant } from "next/font/google";
 
+import { SITE } from "@/content/site";
+
 import "./globals.css";
 
 const pliant = Pliant({
@@ -12,8 +14,14 @@ const pliant = Pliant({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://baree.be"),
-  title: "Siebe Barée",
+  metadataBase: new URL(SITE.url),
+  title: SITE.title,
+  description: SITE.description,
+  twitter: {
+    card: "summary_large_image",
+    site: SITE.handle,
+    creator: SITE.handle,
+  },
 };
 
 export const viewport: Viewport = {

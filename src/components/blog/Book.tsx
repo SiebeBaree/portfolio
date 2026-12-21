@@ -98,12 +98,12 @@ export function Book({ posts }: { posts: readonly PostSummary[] }) {
               type="button"
               className={styles.cover}
               inert={open}
-              aria-label="Open the book"
               aria-expanded={open}
               aria-controls="contents"
               onClick={(event) => showBook(event.currentTarget)}
             >
               <CoverFrame />
+              <span className="sr-only">Open the book</span>
               <span className={styles.top}>
                 <span>{BOOK.author}</span>
                 <span>{year}</span>

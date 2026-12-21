@@ -24,7 +24,7 @@ export const CHAPTERS: readonly Chapter[] = [
     phrase: role.phrase,
     hue: role.hue,
     shade: role.shade,
-    screens: role.id === "entrepreneur" || role.id === "programmer" ? 1 : 0.65,
+    screens: 1,
   })),
   {
     id: "cofounder",

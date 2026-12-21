@@ -130,7 +130,6 @@
 .burst {
   position: absolute;
   height: auto;
-  filter: contrast(1.05);
 }
 .figure {
   top: 0;

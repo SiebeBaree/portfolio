@@ -25,6 +25,15 @@ export const CHAPTER_SPANS: readonly Span[] = CHAPTERS.map((chapter, index) => {
 export const STORY_SCREENS = CHAPTER_SPANS.at(-1)?.end ?? 0;
 export const TOTAL_SCREENS = MORPH_SCREENS + STORY_SCREENS;
 
+/**
+ * Where scrolling settles on each chapter when it ends nearby, in screens
+ * from the top of the stage. A fifth in: the pull then reaches back over the
+ * moment the card arrives, and a small scroll back does not flip it away.
+ */
+export const CHAPTER_STOPS: readonly number[] = CHAPTER_SPANS.map(
+  ({ start, end }) => MORPH_SCREENS + start + (end - start) * 0.2,
+);
+
 /** Index of the chapter that holds the stage at a story position. */
 export function chapterAt(story: number): number {
   const index = CHAPTER_SPANS.findIndex(({ end }) => story < end);

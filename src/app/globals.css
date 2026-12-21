@@ -35,6 +35,8 @@ html {
   background: var(--color-void);
   color: var(--color-chalk);
   color-scheme: dark;
+  /* Scrolling that ends near a chapter stop of the stage settles on it. */
+  scroll-snap-type: y proximity;
 }
 
 body {
