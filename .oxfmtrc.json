@@ -4,7 +4,8 @@
   "sortImports": true,
   "sortPackageJson": true,
   "sortTailwindcss": {
-    "functions": ["cn", "clsx", "cva"]
+    "functions": ["cn", "clsx", "cva"],
+    "stylesheet": "./src/app/globals.css"
   },
   "ignorePatterns": ["pnpm-lock.yaml"]
 }

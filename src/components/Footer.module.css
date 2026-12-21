@@ -1,0 +1,304 @@
+/*
+ * The wide footer is drawn in hundredths of its own width (cqw), so the
+ * links, the lines and the fresco keep their places against each other on
+ * every screen. The fresco is 42.865 of them tall and the middle of its burst
+ * sits at 80.495 across and 20.755 down.
+ */
+.footer {
+  container-type: inline-size;
+  overflow: clip;
+  background: var(--color-void);
+}
+.stage {
+  /* Where the top frame line runs. */
+  --top: 1rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 3rem var(--spacing-edge) 0;
+}
+
+/* The frame lines of the stage, carried on into the footer. */
+.frame i {
+  position: absolute;
+  background: var(--color-line);
+}
+.frame i:first-child {
+  inset: var(--top) 0 auto;
+  height: 1px;
+}
+.frame i:not(:first-child) {
+  top: 0;
+  bottom: 0;
+  left: var(--spacing-frame);
+  width: 1px;
+}
+.frame i:last-child {
+  left: calc(100% - var(--spacing-frame) - 1px);
+}
+.near,
+.far {
+  top: var(--top);
+}
+.near {
+  left: var(--spacing-frame);
+}
+.far {
+  left: calc(100% - var(--spacing-frame) - 1px);
+}
+
+/* The links, as rows on narrow screens. */
+.links {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--color-line);
+}
+.links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-line);
+  font-size: clamp(1.375rem, 6.2cqw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.links a:active {
+  transform: translateY(1px);
+}
+.links svg {
+  flex: none;
+  width: 0.62em;
+  height: 0.62em;
+  fill: none;
+  stroke: var(--color-ash);
+  stroke-width: 1.6;
+}
+@media (hover: hover) {
+  .links a:hover {
+    color: var(--color-clay);
+  }
+}
+
+/* The email swaps for "Copied" like the headline swaps its words. */
+.roll {
+  display: inline-grid;
+  overflow: hidden;
+  margin: -0.14em 0 -0.26em;
+  padding: 0.14em 0 0.26em;
+}
+.roll span {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.6s var(--ease-out-expo),
+    opacity 0.25s;
+}
+.roll span:last-child,
+.roll[data-copied="true"] span:first-child {
+  opacity: 0;
+}
+.roll span:last-child {
+  transform: translateY(135%);
+}
+.roll[data-copied="true"] span:first-child {
+  transform: translateY(-135%);
+}
+.roll[data-copied="true"] span:last-child {
+  transform: none;
+  opacity: 1;
+}
+
+.legal {
+  margin-top: 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-ash);
+}
+
+/* The fresco, as the figure with the burst on top of it. */
+.fresco {
+  position: relative;
+  aspect-ratio: 3840 / 1646;
+  margin: 1.75rem calc(var(--spacing-edge) * -1) 0;
+  pointer-events: none;
+}
+.figure,
+.burst {
+  position: absolute;
+  height: auto;
+  filter: contrast(1.05);
+}
+.figure {
+  top: 0;
+  left: 0;
+  width: 64.21875%;
+}
+.burst {
+  top: -1.7618%;
+  left: 58.9844%;
+  width: 43.0208%;
+  max-width: none;
+}
+.rays,
+.node {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .stage {
+    --top: 1.9cqw;
+    /* From the middle of the burst across to the right frame line. */
+    --far: calc(19.5052cqw - var(--spacing-frame) - 0.5px);
+    display: block;
+    padding: 15cqw 0 0;
+  }
+  .fresco {
+    margin: 0;
+  }
+
+  /* Every ray runs on as a hairline from the middle of the burst. */
+  .rays {
+    display: block;
+  }
+  .rays i {
+    position: absolute;
+    top: 20.7552cqw;
+    left: 80.4948cqw;
+    height: 1px;
+    transform-origin: 0 50%;
+  }
+  .rays i[data-link="blog"] {
+    width: calc(var(--far) / 0.656059);
+  }
+  .rays i::before,
+  .rays i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .rays i::before {
+    background: rgb(255 255 255 / 0.24);
+    transform-origin: 0 50%;
+    transition: transform 1.5s var(--ease-out-expo) calc(var(--i) * 45ms);
+  }
+  /* The line of a hovered link, lit from its label down into the burst. */
+  .rays i::after {
+    inset: -0.5px 0;
+    background: var(--color-clay);
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform 0.7s var(--ease-out-expo);
+  }
+  .burst {
+    transition: transform 0.7s var(--ease-out-expo);
+  }
+
+  /* Each link hangs on the frame where its line ends. */
+  .stage [data-link="mail"] {
+    --node-x: 28.362cqw;
+  }
+  .stage [data-link="x"] {
+    --node-x: 63.245cqw;
+  }
+  .stage [data-link="in"] {
+    --node-x: 85.857cqw;
+  }
+  .stage [data-link="blog"] {
+    --node-x: calc(100cqw - var(--spacing-frame) - 0.5px);
+    --node-y: calc(35.7552cqw - var(--far) * 1.15037);
+  }
+  .node {
+    position: absolute;
+    top: var(--node-y, var(--top));
+    left: var(--node-x);
+    display: block;
+    width: 7px;
+    height: 7px;
+    margin: -3px 0 0 -3px;
+    background: var(--color-chalk);
+    transition:
+      background-color 0.2s,
+      transform 0.6s var(--ease-out-expo) 0.9s;
+  }
+  .links {
+    position: static;
+    display: block;
+    border: 0;
+  }
+  .links a {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--top) + 1.15cqw);
+    right: calc(100cqw - var(--node-x) + 1.1cqw);
+    padding: 0;
+    border: 0;
+    font-size: 2.1cqw;
+  }
+  .links a[data-link="blog"] {
+    top: calc(var(--node-y) - 3.4cqw);
+  }
+  .links svg {
+    display: none;
+  }
+  .legal {
+    position: absolute;
+    z-index: 1;
+    right: var(--spacing-edge);
+    bottom: 1.15cqw;
+    margin: 0;
+    font-size: max(0.75rem, 1.05cqw);
+  }
+
+  /* Until the footer is in view nothing is drawn. */
+  .stage[data-in="false"] .rays i::before {
+    transform: scaleX(0);
+    transition: none;
+  }
+  .stage[data-in="false"] .node {
+    transform: scale(0);
+    transition: none;
+  }
+
+  .links a:focus-visible {
+    color: var(--color-clay);
+  }
+  .stage:has(.links [data-link="mail"]:is(:hover, :focus-visible))
+    .rays
+    [data-link="mail"]::after,
+  .stage:has(.links [data-link="x"]:is(:hover, :focus-visible))
+    .rays
+    [data-link="x"]::after,
+  .stage:has(.links [data-link="in"]:is(:hover, :focus-visible))
+    .rays
+    [data-link="in"]::after,
+  .stage:has(.links [data-link="blog"]:is(:hover, :focus-visible))
+    .rays
+    [data-link="blog"]::after {
+    transform: scaleX(1);
+  }
+  .stage:has(.links [data-link="mail"]:is(:hover, :focus-visible))
+    .node[data-link="mail"],
+  .stage:has(.links [data-link="x"]:is(:hover, :focus-visible))
+    .node[data-link="x"],
+  .stage:has(.links [data-link="in"]:is(:hover, :focus-visible))
+    .node[data-link="in"],
+  .stage:has(.links [data-link="blog"]:is(:hover, :focus-visible))
+    .node[data-link="blog"] {
+    background: var(--color-clay);
+  }
+  .stage:has(.links a:is(:hover, :focus-visible)) .burst {
+    transform: scale(1.018);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .stage *::before,
+  .stage *::after {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,305 @@
+.writing {
+  position: relative;
+}
+/* The side lines of the frame, running on from the stage into the footer. */
+.writing::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--spacing-frame);
+  border-inline: 1px solid var(--color-line);
+  pointer-events: none;
+}
+.spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 5%;
+  max-width: min(90rem, max(66rem, 155svh));
+  margin: auto;
+  padding: clamp(3rem, 8svh, 8rem) var(--spacing-edge);
+  perspective: 180rem;
+  overflow: clip;
+}
+.recent {
+  transition:
+    opacity 0.2s 0.35s,
+    visibility 0s;
+}
+.recent h2 {
+  font-size: clamp(3.75rem, 8vw, 8rem);
+  letter-spacing: -0.06em;
+  line-height: 1;
+  font-weight: 510;
+  margin-bottom: 0.4em;
+}
+.writing a {
+  display: block;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+.writing a:hover,
+.writing button:not(.cover):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.writing button {
+  cursor: pointer;
+}
+.recent a {
+  padding: 0.8em 0;
+  border-top: 1px solid var(--color-line);
+  font-size: clamp(1.35rem, 2.4vw, 2.5rem);
+}
+.writing time {
+  display: block;
+  color: var(--color-ash);
+  font-size: clamp(0.875rem, 1.15vw, 1.1rem);
+  letter-spacing: 0;
+  margin-bottom: 0.6em;
+}
+.recent button {
+  margin-top: 1.6em;
+  color: var(--color-sky);
+  font-size: clamp(1.1rem, 1.55vw, 1.5rem);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.volume {
+  container-type: inline-size;
+  width: 96%;
+  min-height: 29rem;
+  aspect-ratio: 0.77;
+  background: var(--color-paper);
+  transform-style: preserve-3d;
+  transform-origin: left;
+  transform: translateX(15%) rotateZ(7deg) rotateY(-16deg) scale(0.8);
+  transition: transform 0.75s var(--ease-out-expo);
+  /* The block of pages under the cover. Each layer also runs straight down, so it meets the spine squarely. */
+  box-shadow:
+    1px 1px #999,
+    0 1px #999,
+    3px 4px var(--color-paper),
+    0 4px var(--color-paper),
+    5px 6px #aaa,
+    0 6px #aaa,
+    7px 8px var(--color-paper),
+    0 8px var(--color-paper),
+    10px 11px var(--color-blue-ink),
+    0 11px var(--color-blue-ink);
+}
+.board,
+.contents,
+.inside,
+.cover {
+  position: absolute;
+  inset: 0;
+}
+.board {
+  transform-origin: left;
+  transform-style: preserve-3d;
+  transition: transform 0.76s cubic-bezier(0.55, 0.02, 0.22, 1);
+}
+.cover,
+.inside {
+  backface-visibility: hidden;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--color-ink);
+  text-align: left;
+  font-size: 4.7cqw;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.cover {
+  padding: 11cqw 11cqw 14.5cqw;
+  background:
+    linear-gradient(
+      90deg,
+      #0002,
+      transparent 3%,
+      #0001 5%,
+      #fff5 6%,
+      transparent 7%
+    ),
+    var(--color-paper);
+}
+.cover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    40deg,
+    #1816060a,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+}
+/* The line has the cover between the name and the title to itself. */
+.band {
+  position: relative;
+  flex: 1;
+  margin: 4cqw -11cqw 2cqw;
+  color: var(--color-blue-ink);
+}
+.print {
+  position: absolute;
+  inset: 6% -6% 2%;
+  width: 112%;
+  height: 92%;
+}
+.print path {
+  stroke-width: 2.4px;
+}
+.print path:first-child {
+  stroke-width: 5px;
+}
+.title {
+  font-size: 17.5cqw;
+  line-height: 0.86;
+  letter-spacing: -0.062em;
+  font-weight: 570;
+  text-align: center;
+  /* The tracking also pulls in after the last letter, which would push the word off centre. */
+  padding-right: 0.062em;
+}
+/* The title page: what the book is called, who wrote it and who that is. */
+.inside {
+  transform: rotateY(180deg);
+  padding: 24cqw 11cqw 10cqw;
+  background:
+    linear-gradient(270deg, #0003, transparent 9%), var(--color-paper);
+  box-shadow:
+    -1px 1px #999,
+    0 1px #999,
+    -3px 4px var(--color-paper),
+    0 4px var(--color-paper),
+    -5px 6px #aaa,
+    0 6px #aaa,
+    -7px 8px var(--color-paper),
+    0 8px var(--color-paper),
+    -10px 11px var(--color-blue-ink),
+    0 11px var(--color-blue-ink);
+  align-items: center;
+  text-align: center;
+}
+.inside .title {
+  font-size: 18cqw;
+  margin: 0 0 4cqw;
+}
+.about {
+  max-width: 60cqw;
+  margin-top: 13cqw;
+  padding-top: 7cqw;
+  border-top: 1px solid rgb(11 11 12 / 0.3);
+  font-size: 3.9cqw;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  font-weight: 450;
+  text-wrap: pretty;
+}
+.inside time {
+  margin: auto 0 0;
+  padding-top: 5cqw;
+  color: #585850;
+  font-size: 3.4cqw;
+}
+.contents {
+  display: flex;
+  flex-direction: column;
+  padding: 7%;
+  color: var(--color-ink);
+  background: linear-gradient(90deg, #0002, transparent 9%), var(--color-paper);
+  font-size: clamp(1rem, 4cqw, 1.35rem);
+}
+.contents h2 {
+  font-size: 8cqw;
+  letter-spacing: -0.04em;
+  font-weight: 540;
+}
+.contents button,
+.contents > a {
+  color: var(--color-blue-ink);
+  padding-block: 0.6em;
+}
+.pages {
+  margin: 0.7em 0;
+  overflow: auto;
+}
+.pages a {
+  border-top: 1px solid #0003;
+  padding-block: 0.66em;
+  font-size: clamp(1rem, 4.85cqw, 1.9rem);
+}
+.pages a:focus-visible {
+  outline-offset: -2px;
+}
+.pages time {
+  color: #585850;
+  margin-bottom: 0.38em;
+  font-size: clamp(0.8rem, 3cqw, 1rem);
+}
+.writing[data-open="true"] .recent {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0.2s;
+}
+.writing[data-open="true"] .volume {
+  transform: translateX(-5.5%);
+}
+.writing[data-open="true"] .board {
+  transform: rotateY(-180deg);
+  pointer-events: none;
+}
+@media (hover: hover) and (min-width: 761px) {
+  .writing[data-open="false"] .volume:hover {
+    transform: translateX(14%) rotateZ(4deg) rotateY(-10deg) scale(0.83);
+  }
+}
+@media (max-width: 760px) {
+  .spread {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-block: 3rem;
+  }
+  .recent {
+    width: 100%;
+  }
+  .volume {
+    width: min(90%, 23rem);
+    min-height: 29rem;
+    transform: rotateZ(6deg) scale(0.91);
+  }
+  .writing[data-open="true"] .volume {
+    transform: none;
+  }
+  .writing[data-open="true"] .recent {
+    opacity: 1;
+    visibility: visible;
+  }
+  .writing[data-open="true"] .board {
+    transform: rotateY(-110deg);
+    visibility: hidden;
+    transition:
+      transform 0.6s,
+      visibility 0s 0.4s;
+  }
+  .inside {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .writing .volume,
+  .writing .recent,
+  .writing .board,
+  .writing[data-open="true"] .board {
+    transition: none;
+  }
+}

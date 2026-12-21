@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* Screens wide enough to set the name on both sides of the portrait. */
+@custom-variant wide (@media (min-aspect-ratio: 5/4));
+
+/* Landscape phones also need a single row to fit the story in one screen. */
+@custom-variant story-row (@media (min-width: 48rem) or (min-aspect-ratio: 5/4));
+
+@theme {
+  --font-sans: var(--font-pliant), ui-sans-serif, system-ui, sans-serif;
+
+  --color-void: #000;
+  --color-ink: #0b0b0c;
+  --color-chalk: #f3f2ee;
+  --color-ash: #8f8f96;
+  --color-line: rgb(255 255 255 / 0.14);
+  --color-sky: #87baff;
+  --color-paper: #f0ede3;
+  --color-blue-ink: #1754db;
+  /* The orange of the burst in the footer fresco. */
+  --color-clay: #dc7a55;
+
+  /*
+   * How far content stays from the sides of the screen, and where the frame
+   * lines run just outside it. Whole pixels keep the hairlines sharp.
+   */
+  --spacing-edge: round(clamp(1.5rem, 5.5vw, 5rem), 1px);
+  --spacing-frame: calc(var(--spacing-edge) - 0.75rem);
+  --spacing-frame-y: round(clamp(1rem, 2.8svh, 1.75rem), 1px);
+
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+html {
+  background: var(--color-void);
+  color: var(--color-chalk);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  /* Pliant sets a very narrow space, this opens it up to a normal one. */
+  word-spacing: 0.06em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-chalk);
+  color: var(--color-void);
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Registered as colours so the phrase box can blend between chapters. */
+@property --box-hue {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #69a8ff;
+}
+
+@property --box-shade {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6a7cff;
+}
+
+@layer components {
+  /*
+   * The box around the phrase that ends the headline. It runs from a deeper
+   * neighbour of the chapter colour into the colour itself, so it always
+   * matches what is shown underneath. Blending in oklch keeps the middle of
+   * the run as vivid as its ends.
+   */
+  .phrase-box {
+    background: linear-gradient(
+      100deg in oklch,
+      var(--box-shade),
+      var(--box-hue) 75%
+    );
+    transition:
+      --box-hue 0.9s var(--ease-out-expo),
+      --box-shade 0.9s var(--ease-out-expo),
+      clip-path 0.9s var(--ease-out-expo);
+  }
+
+  .hero-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phrase-box {
+      transition: none;
+    }
+  }
+}
