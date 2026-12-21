@@ -1,38 +1,37 @@
+"use client";
+
+import { motion, useTransform } from "motion/react";
 import Image from "next/image";
 
-/*
- * The head-and-shoulders cutout. The source frame is square with an empty band
- * above the hair, so the wrapper is sized to the content box and the photo
- * overflows upward into that transparent space. `h-full` therefore still means
- * "visible portrait height", which is the contract the hero's face size and
- * name position are built on.
- *
- * The numbers below are measured off the alpha channel, so re-exporting the
- * photo means re-measuring: CONTENT_TOP is the first row with any pixel in it.
+import portrait from "@/assets/portrait.webp";
+import { useStage } from "@/components/stage/stage-context";
+
+/**
+ * The cut-out portrait. On wide screens it stands on the bottom line of the
+ * frame, which is also the edge it rises from on load and sinks behind when
+ * the hero collapses.
  */
-const SRC_W = 2048;
-const SRC_H = 1663;
-const CONTENT_TOP = 111;
+export function Portrait() {
+  const { intro, morph } = useStage();
+  const y = useTransform(
+    () => `${(1 - intro.get()) * 100 + Math.min(1, morph.get() / 0.6) * 40}%`,
+  );
+  const opacity = useTransform(morph, [0.2, 0.6], [1, 0]);
 
-const CONTENT_H = SRC_H - CONTENT_TOP;
-
-export default function Portrait({ className }: { className?: string }) {
   return (
-    <div
-      className={`relative ${className ?? ""}`}
-      style={{ aspectRatio: `${SRC_W} / ${CONTENT_H}` }}
-    >
-      <Image
-        src="/portrait.webp"
-        alt="Siebe Barée"
-        width={SRC_W}
-        height={SRC_H}
-        preload
-        sizes="(max-width: 768px) 90vw, 70vw"
-        className="absolute bottom-0 left-0 w-full max-w-none select-none"
-        style={{ height: `${((SRC_H / CONTENT_H) * 100).toFixed(3)}%` }}
-        draggable={false}
-      />
+    <div className="pointer-events-none absolute inset-x-0 top-0 bottom-[22%] overflow-hidden wide:bottom-frame-y">
+      <motion.div
+        className="absolute inset-x-0 bottom-0 flex h-[min(52svh,108vw)] justify-center mask-b-from-70% wide:h-[min(82svh,48vw)] wide:mask-b-to-140%"
+        style={{ y, opacity }}
+      >
+        <Image
+          src={portrait}
+          alt="Siebe Barée"
+          preload
+          sizes="(min-aspect-ratio: 5/4) 60vw, 110vw"
+          className="h-full w-auto max-w-none shrink-0"
+        />
+      </motion.div>
     </div>
   );
 }

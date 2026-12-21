@@ -1,0 +1,136 @@
+.card {
+  container-type: size;
+  position: relative;
+  height: 100%;
+  color: var(--color-ink);
+  overflow: hidden;
+  background: var(--hue);
+}
+
+/*
+ * Right: Siebe and, next to him, the outline of whoever joins him. Both
+ * stand on the bottom of the card in a box the shape of the portrait, as
+ * tall as the card allows without the two of them reaching the text.
+ */
+.him,
+.seat {
+  position: absolute;
+  bottom: 0;
+  height: min(90cqh, 36cqw);
+  aspect-ratio: 1000 / 812;
+}
+.him {
+  right: -7cqw;
+}
+.seat {
+  right: 20cqw;
+}
+
+/* Bottom left: who he is looking for and where to tell him it is you. */
+.copy {
+  position: absolute;
+  bottom: 7.5%;
+  left: 4%;
+  width: 50%;
+}
+.traits {
+  display: grid;
+  gap: 0.7em;
+  font-size: clamp(1rem, min(1.9cqw, 4.8cqh), 1.75rem);
+  font-weight: 560;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.traits li {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.traits p {
+  text-wrap: balance;
+}
+/* The drawing of a trait, as the marker in front of its line. */
+.marker {
+  flex: none;
+  width: 2em;
+  aspect-ratio: 240 / 200;
+}
+
+.links {
+  display: flex;
+  gap: 0.45em;
+  margin-top: 1.3em;
+  font-size: clamp(0.875rem, min(1.45cqw, 3.6cqh), 1.3125rem);
+  letter-spacing: -0.015em;
+}
+.links a {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.8em 1.1em;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-chalk);
+  background: var(--color-ink);
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.links a:hover {
+  color: var(--color-ink);
+  background: var(--color-chalk);
+}
+.arrow {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.6em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+
+/* A card taller than it is wide stacks: the two of them, then the copy. */
+@container (aspect-ratio < 1.24) {
+  .him,
+  .seat {
+    top: 4%;
+    bottom: auto;
+    width: 84%;
+    height: auto;
+    /* They no longer stand on an edge, so they fade out like the role photos. */
+    mask-image: linear-gradient(black 58%, transparent 90%);
+  }
+  .him {
+    right: -9%;
+  }
+  .seat {
+    right: 34%;
+  }
+  .copy {
+    inset: auto 6% 5%;
+    width: auto;
+  }
+  .traits {
+    font-size: clamp(0.93rem, 3cqh, 1.3rem);
+  }
+  .links {
+    font-size: clamp(0.875rem, 2.6cqh, 1.125rem);
+  }
+  .links a {
+    flex: 1;
+  }
+  .arrow {
+    margin-left: auto;
+  }
+  /* "Message me on" does not fit twice in a row here. */
+  .lead {
+    display: none;
+  }
+}
+/* A phone on its side: smaller text keeps the lines clear of the outline. */
+@container (height < 350px) and (aspect-ratio >= 1.24) {
+  .traits {
+    font-size: clamp(0.8rem, 5cqh, 1rem);
+  }
+}

@@ -7,6 +7,22 @@ const nextConfig: NextConfig = {
     POSTHOG_API_KEY: process.env.POSTHOG_API_KEY ?? "",
   },
   skipTrailingSlashRedirect: true,
+  images: {
+    // AVIF where the browser takes it, WebP everywhere else.
+    formats: ["image/avif", "image/webp"],
+  },
+  // Pages of the old site that search engines still know. The first match wins.
+  async redirects() {
+    return [
+      {
+        source: "/work/enkryptify",
+        destination: "/blog/why-enkryptify-failed",
+        permanent: true,
+      },
+      { source: "/work/:path*", destination: "/", permanent: true },
+      { source: "/videos", destination: "/", permanent: true },
+    ];
+  },
   async rewrites() {
     return [
       {

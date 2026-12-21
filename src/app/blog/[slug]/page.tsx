@@ -1,135 +1,88 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import SkyBackground from "@/components/backdrop/SkyBackground";
-import AuthorFooter from "@/components/blog/AuthorFooter";
-import StoryLink from "@/components/ui/StoryLink";
-import {
-  BLOG_FEED_PATH,
-  BLOG_POSTS,
-  type BlogPost,
-  blogPostTime,
-  formatBlogDate,
-  getBlogPost,
-} from "@/lib/blog";
-import {
-  BASE_OPEN_GRAPH,
-  BASE_TWITTER,
-  PERSON_ID,
-  SITE_NAME,
-  SITE_URL,
-} from "@/lib/site";
-import styles from "../blog.module.css";
 
+import { BackButton } from "@/components/blog/BackButton";
+import { Prose } from "@/components/blog/Prose";
+import { JsonLd } from "@/components/JsonLd";
+import { OPEN_GRAPH, PERSON_ID, SITE } from "@/content/site";
+import { formatDate } from "@/lib/format-date";
+import { getPosts } from "@/lib/posts";
+
+type PostPageProps = { params: Promise<{ slug: string }> };
+
+// Only the posts that exist are pages. Anything else is a 404.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return BLOG_POSTS.map(({ slug }) => ({ slug }));
+  return getPosts().map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+async function findPost({ params }: PostPageProps) {
   const { slug } = await params;
-  const post = getBlogPost(slug);
-  if (!post) notFound();
-  // og:image and twitter:image come from ./opengraph-image.tsx
+  return getPosts().find((post) => post.slug === slug) ?? notFound();
+}
+
+export async function generateMetadata(
+  props: PostPageProps,
+): Promise<Metadata> {
+  const post = await findPost(props);
+
   return {
-    title: post.title,
+    title: `${post.title} | Siebe Barée`,
     description: post.description,
+    authors: [{ name: SITE.name, url: SITE.url }],
     alternates: {
-      canonical: `/blog/${slug}`,
-      types: { "application/rss+xml": BLOG_FEED_PATH },
+      canonical: `/blog/${post.slug}`,
+      types: { "application/rss+xml": "/blog/feed.xml" },
     },
     openGraph: {
-      ...BASE_OPEN_GRAPH,
+      ...OPEN_GRAPH,
       type: "article",
-      title: `${post.title} · ${SITE_NAME}`,
+      title: post.title,
       description: post.description,
-      url: `/blog/${slug}`,
-      publishedTime: blogPostTime(post).toISOString(),
-      authors: [SITE_URL],
-    },
-    twitter: {
-      ...BASE_TWITTER,
-      title: `${post.title} · ${SITE_NAME}`,
-      description: post.description,
+      url: `/blog/${post.slug}`,
+      publishedTime: post.date,
+      authors: [SITE.url],
     },
   };
 }
 
-/** BlogPosting schema so search engines read the post as an article by Siebe. */
-function articleJsonLd(post: BlogPost) {
-  const url = `${SITE_URL}/blog/${post.slug}`;
-  const published = blogPostTime(post).toISOString();
-  return {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.description,
-    url,
-    mainEntityOfPage: url,
-    image: `${url}/opengraph-image`,
-    datePublished: published,
-    dateModified: published,
-    inLanguage: "en",
-    author: {
-      "@type": "Person",
-      "@id": PERSON_ID,
-      name: SITE_NAME,
-      url: SITE_URL,
-    },
-  };
-}
+export default async function PostPage(props: PostPageProps) {
+  const post = await findPost(props);
+  const url = `${SITE.url}/blog/${post.slug}`;
 
-export default async function BlogPostPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const post = getBlogPost(slug);
-  if (!post) notFound();
-  const { Content } = post;
   return (
-    <>
-      <SkyBackground />
-      <main className={styles.page}>
-        <nav aria-label="Blog navigation" className={styles.nav}>
-          <StoryLink href="/" className="focus-ring">
-            {SITE_NAME}
-          </StoryLink>
-          <StoryLink href="/blog" className="focus-ring">
-            ← All posts
-          </StoryLink>
-        </nav>
-        <article>
-          <script
-            type="application/ld+json"
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD built from the post registry
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify(articleJsonLd(post)),
-            }}
-          />
-          <header className={styles.articleHeader}>
-            <h1>{post.title}</h1>
-            <p className={styles.date}>
-              <time dateTime={post.date}>{formatBlogDate(post.date)}</time> ·{" "}
-              {SITE_NAME}
-            </p>
-          </header>
-          <div className={styles.body}>
-            <Content />
-          </div>
-          <AuthorFooter />
-        </article>
-        <footer className={styles.footer}>
-          <StoryLink href="/blog" className={`${styles.back} focus-ring`}>
-            ← All posts
-          </StoryLink>
-        </footer>
-      </main>
-    </>
+    <main className="mx-auto max-w-[43rem] py-[clamp(2rem,7svh,5rem)]">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: post.description,
+          datePublished: post.date,
+          url,
+          mainEntityOfPage: url,
+          author: {
+            "@type": "Person",
+            "@id": PERSON_ID,
+            name: SITE.name,
+            url: SITE.url,
+          },
+        }}
+      />
+      <article>
+        <div className="flex items-baseline justify-between">
+          <BackButton />
+          <time dateTime={post.date} className="text-ash">
+            {formatDate(post.date)}
+          </time>
+        </div>
+        <h1 className="mt-8 mb-[clamp(2rem,6svh,3.5rem)] text-[clamp(2.25rem,5.4vw,4.25rem)] leading-[1.02] font-medium tracking-[-0.04em]">
+          {post.title}
+        </h1>
+        <Prose markdown={post.body} />
+        <BackButton className="mt-[clamp(3rem,9svh,5rem)] inline-block" />
+      </article>
+    </main>
   );
 }

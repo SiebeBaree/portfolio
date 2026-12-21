@@ -1,72 +1,118 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import path from "node:path";
+
 import { ImageResponse } from "next/og";
-import { BLOG_POSTS, formatBlogDate, getBlogPost } from "@/lib/blog";
-import { SITE_NAME } from "@/lib/site";
+import type { CSSProperties } from "react";
+
+import { RACING_LINES } from "@/components/hero/racing-lines";
+import { SITE } from "@/content/site";
+import { getPosts } from "@/lib/posts";
 
 /*
- * The share card for each post: the title in the display serif on the site's
- * sky, with the portrait cutout on the right. Built once per post at build
- * time. The sky plate is a pre-rendered still of SkyBackground without the
- * grain, which would double the PNG to over 1 MB.
+ * The share card of a post: its title in the look of the hero, with the frame
+ * lines, the racing line and the portrait. Drawn once per post when the site
+ * is built. The renderer only knows flexbox, inline styles and PNG.
+ *
+ * pliant-500.ttf is the weight 500 cut of the site font. Its kerning tables are
+ * unpacked from their extension format, the only form the renderer can read.
  */
 
-export const alt = `Blog post by ${SITE_NAME}`;
+export const alt = `A post by ${SITE.name}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export function generateStaticParams() {
-  return BLOG_POSTS.map(({ slug }) => ({ slug }));
+  return getPosts().map(({ slug }) => ({ slug }));
 }
 
 const asset = (file: string) =>
-  readFile(join(process.cwd(), "src/assets/og", file));
+  readFile(path.join(process.cwd(), "src/assets/og", file));
 
-const dataUrl = async (file: string, mime: string) =>
-  `data:${mime};base64,${(await asset(file)).toString("base64")}`;
-
-const [serif, inter, sky, portrait] = await Promise.all([
-  asset("instrument-serif-400.woff"),
-  asset("inter-500.woff"),
-  dataUrl("sky.jpg", "image/jpeg"),
-  dataUrl("portrait.png", "image/png"),
+const [pliant, cutOut] = await Promise.all([
+  asset("pliant-500.ttf"),
+  asset("portrait.png"),
 ]);
+const PORTRAIT = `data:image/png;base64,${cutOut.toString("base64")}`;
 
-const INK = "#1c2333";
-const MUTED = "#3a4560";
+const CHALK = "#f3f2ee";
+const LINE = "rgba(255, 255, 255, 0.16)";
+/** How far the frame lines lie from the sides, and from the top and bottom. */
+const FRAME = { x: 44, y: 34 };
 
-// Steps down so the longest titles still fit in three lines beside the portrait.
-const titleSize = (title: string) =>
-  title.length <= 24 ? 104 : title.length <= 40 ? 84 : 72;
+/** Steps down so the longest titles still fit beside the portrait. */
+function titleSize(title: string) {
+  if (title.length <= 24) return 100;
+  return title.length <= 40 ? 80 : 66;
+}
 
-function Bird({ x, y, scale }: { x: number; y: number; scale: number }) {
+/** The mark where two frame lines cross. */
+function Cross({ left, top }: { left: number; top: number }) {
   return (
-    <svg
-      width={22 * scale}
-      height={9 * scale}
-      viewBox="0 0 22 9"
-      aria-hidden="true"
-      style={{ position: "absolute", left: x, top: y }}
+    <div
+      style={{
+        position: "absolute",
+        left: left - 6,
+        top: top - 6,
+        width: 13,
+        height: 13,
+        display: "flex",
+      }}
     >
-      <path
-        d="M1 7.5C4 2.5 8 2 11 6C14 2 18 2.5 21 7.5"
-        fill="none"
-        stroke="#5f6b83"
-        strokeWidth={1.6 / scale + 0.6}
-        strokeLinecap="round"
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 6,
+          width: 13,
+          height: 1,
+          background: CHALK,
+        }}
       />
-    </svg>
+      <div
+        style={{
+          position: "absolute",
+          left: 6,
+          top: 0,
+          width: 1,
+          height: 13,
+          background: CHALK,
+        }}
+      />
+    </div>
   );
 }
 
-export default async function Image({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+/**
+ * Sets a line word by word. Pliant's own space is very narrow and the renderer
+ * has no word-spacing, so the gap between words is set here.
+ */
+function Words({ text, style }: { text: string; style: CSSProperties }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        display: "flex",
+        flexWrap: "wrap",
+        columnGap: "0.23em",
+        ...style,
+      }}
+    >
+      {text.split(" ").map((word, index) => (
+        // The words never reorder and a title can repeat one.
+        // oxlint-disable-next-line react/no-array-index-key
+        <span key={index}>{word}</span>
+      ))}
+    </div>
+  );
+}
+
+type ImageProps = { params: Promise<{ slug: string }> };
+
+export default async function Image({ params }: ImageProps) {
   const { slug } = await params;
-  const post = getBlogPost(slug);
-  if (!post) throw new Error(`No blog post for slug "${slug}"`);
+  const post = getPosts().find((candidate) => candidate.slug === slug);
+  const title = post?.title ?? SITE.name;
+  const far = { x: size.width - FRAME.x - 1, y: size.height - FRAME.y - 1 };
 
   return new ImageResponse(
     <div
@@ -74,68 +120,79 @@ export default async function Image({
         width: "100%",
         height: "100%",
         display: "flex",
-        position: "relative",
-        fontFamily: "Inter",
-        color: INK,
+        background: "#000",
+        color: CHALK,
+        fontFamily: "Pliant",
       }}
     >
-      {/* biome-ignore lint/performance/noImgElement: ImageResponse only renders plain img */}
-      <img
-        src={sky}
-        alt=""
-        width={1200}
-        height={630}
+      <svg
+        width={size.width}
+        height={size.height}
+        viewBox="0 0 1200 700"
+        preserveAspectRatio="none"
+        fill="none"
         style={{ position: "absolute", left: 0, top: 0 }}
-      />
-      <Bird x={640} y={96} scale={1.3} />
-      <Bird x={690} y={126} scale={0.9} />
-      {/* biome-ignore lint/performance/noImgElement: ImageResponse only renders plain img */}
-      <img
-        src={portrait}
-        alt=""
-        width={700}
-        height={568}
-        style={{ position: "absolute", right: -150, bottom: -6 }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 80,
-          top: 72,
-          bottom: 72,
-          width: 600,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-        }}
       >
-        <div style={{ fontSize: 18, letterSpacing: 5, color: MUTED }}>BLOG</div>
+        {RACING_LINES.map((line) => (
+          <path key={line.d} {...line} stroke="#5a9cff" />
+        ))}
+      </svg>
+
+      {[FRAME.y, far.y].map((top) => (
         <div
+          key={top}
           style={{
-            fontFamily: "Instrument Serif",
-            fontSize: titleSize(post.title),
-            lineHeight: 1.04,
-            letterSpacing: -1.5,
+            position: "absolute",
+            left: 0,
+            top,
+            width: "100%",
+            height: 1,
+            background: LINE,
           }}
-        >
-          {post.title}
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ fontFamily: "Instrument Serif", fontSize: 34 }}>
-            {SITE_NAME}
-          </div>
-          <div style={{ fontSize: 18, color: MUTED }}>
-            {formatBlogDate(post.date)}
-          </div>
-        </div>
-      </div>
+        />
+      ))}
+      {[FRAME.x, far.x].map((left) => (
+        <div
+          key={left}
+          style={{
+            position: "absolute",
+            left,
+            top: 0,
+            width: 1,
+            height: "100%",
+            background: LINE,
+          }}
+        />
+      ))}
+
+      {/* The portrait stands on the bottom frame line. The renderer needs a plain img. */}
+      {/* oxlint-disable-next-line next/no-img-element */}
+      <img
+        alt=""
+        src={PORTRAIT}
+        height={560}
+        style={{ position: "absolute", right: -150, bottom: FRAME.y + 1 }}
+      />
+
+      {[FRAME.y, far.y].flatMap((top) =>
+        [FRAME.x, far.x].map((left) => (
+          <Cross key={`${left}:${top}`} left={left} top={top} />
+        )),
+      )}
+
+      <Words
+        text={title}
+        style={{
+          left: 84,
+          top: 80,
+          width: 640,
+          fontSize: titleSize(title),
+          lineHeight: 1.03,
+          letterSpacing: "-0.035em",
+        }}
+      />
+      <Words text={SITE.name} style={{ left: 84, bottom: 76, fontSize: 36 }} />
     </div>,
-    {
-      ...size,
-      fonts: [
-        { name: "Instrument Serif", data: serif, weight: 400, style: "normal" },
-        { name: "Inter", data: inter, weight: 500, style: "normal" },
-      ],
-    },
+    { ...size, fonts: [{ name: "Pliant", data: pliant, weight: 500 }] },
   );
 }

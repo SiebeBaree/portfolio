@@ -1,0 +1,123 @@
+.card {
+  container-type: size;
+  position: relative;
+  height: 100%;
+  color: var(--color-ink);
+  overflow: hidden;
+  background: var(--hue);
+}
+
+/* Top left: the figure with what it counts underneath. */
+.highlight {
+  position: absolute;
+  top: 6.5%;
+  left: 4%;
+  font-size: clamp(0.95rem, min(1.7cqw, 4.2cqh), 1.5rem);
+  font-weight: 520;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.highlight strong {
+  display: block;
+  margin: 0 0 0.04em -0.04em;
+  font-size: min(8cqw, 19cqh);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+
+/* Bottom left: the name and what it was. */
+.copy {
+  position: absolute;
+  bottom: 7.5%;
+  left: 4%;
+  width: 44%;
+  font-size: clamp(0.95rem, min(1.7cqw, 4.2cqh), 1.5rem);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.copy h3 {
+  margin-bottom: 0.3em;
+  font-size: min(3.4cqw, 8.5cqh);
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.copy a {
+  display: block;
+  width: fit-content;
+  margin-top: 0.7em;
+  font-weight: 580;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.copy a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* The right side belongs to the picture. */
+.visual {
+  position: absolute;
+  inset: 0 4% 0 auto;
+  width: 42%;
+  display: grid;
+  place-items: center;
+}
+.card[data-role="entrepreneur"] .visual {
+  container-type: size;
+  inset-block: 16%;
+}
+@container (height < 165px) {
+  .visual li:nth-child(n + 4) {
+    display: none;
+  }
+}
+.card:is([data-role="driver"], [data-role="athlete"]) .visual {
+  inset: auto -7% 0 auto;
+  width: 57%;
+  height: 96%;
+}
+
+/* A card taller than it is wide stacks: highlight, picture, then the copy. */
+@container (aspect-ratio < 1.24) {
+  .highlight {
+    top: 4.5%;
+    left: 6%;
+    font-size: clamp(0.93rem, 3cqh, 1.3rem);
+  }
+  .highlight strong {
+    font-size: min(17cqw, 10cqh);
+  }
+  .card[data-role] .visual {
+    inset: 24% 8% auto;
+    width: 84%;
+    height: 38%;
+  }
+  .copy {
+    inset: auto 6% 5%;
+    width: auto;
+    font-size: clamp(0.93rem, 3cqh, 1.3rem);
+  }
+  .copy h3 {
+    font-size: min(8.7cqw, 6cqh);
+  }
+  .card:is([data-role="driver"], [data-role="athlete"]) .visual {
+    inset: 16% 0 auto auto;
+    width: 100%;
+    height: 54%;
+    mask-image: linear-gradient(black 58%, transparent 90%);
+  }
+}
+@container (height < 350px) and (aspect-ratio >= 1.24) {
+  .highlight,
+  .copy {
+    font-size: clamp(0.8rem, 5cqh, 1rem);
+  }
+}
+@container (height < 420px) and (aspect-ratio < 1.24) {
+  .card[data-role="entrepreneur"] .visual {
+    height: 29%;
+    overflow: hidden;
+  }
+}

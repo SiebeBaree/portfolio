@@ -1,77 +1,44 @@
 import type { Metadata } from "next";
-import SkyBackground from "@/components/backdrop/SkyBackground";
-import StoryLink from "@/components/ui/StoryLink";
-import {
-  BLOG_DESCRIPTION,
-  BLOG_FEED_PATH,
-  BLOG_POSTS,
-  formatBlogDate,
-} from "@/lib/blog";
-import {
-  BASE_OPEN_GRAPH,
-  BASE_TWITTER,
-  DEFAULT_OG_IMAGE,
-  SITE_NAME,
-} from "@/lib/site";
-import styles from "./blog.module.css";
+
+import { PostList } from "@/components/blog/PostList";
+import { RacingLine } from "@/components/hero/RacingLine";
+import { BOOK } from "@/content/book";
+import { OPEN_GRAPH, SITE } from "@/content/site";
+import { getPostSummaries } from "@/lib/posts";
+
+const TITLE = "Blog by Siebe Barée";
+const DESCRIPTION =
+  "Siebe Barée on building startups, coding with AI and working as a software engineer in Belgium.";
 
 export const metadata: Metadata = {
-  title: "Blog",
-  description: BLOG_DESCRIPTION,
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    ...OPEN_GRAPH,
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/blog",
+    // Setting openGraph here drops the image the home page gets from its file.
+    images: [
+      { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: SITE.name },
+    ],
+  },
   alternates: {
     canonical: "/blog",
-    types: { "application/rss+xml": BLOG_FEED_PATH },
-  },
-  openGraph: {
-    ...BASE_OPEN_GRAPH,
-    type: "website",
-    title: `Blog · ${SITE_NAME}`,
-    description: BLOG_DESCRIPTION,
-    url: "/blog",
-    images: [DEFAULT_OG_IMAGE],
-  },
-  twitter: {
-    ...BASE_TWITTER,
-    title: `Blog · ${SITE_NAME}`,
-    description: BLOG_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE.url],
+    types: { "application/rss+xml": "/blog/feed.xml" },
   },
 };
 
 export default function BlogPage() {
   return (
-    <>
-      <SkyBackground />
-      <main className={styles.page}>
-        <nav aria-label="Blog navigation" className={styles.nav}>
-          <StoryLink href="/" className="focus-ring">
-            {SITE_NAME}
-          </StoryLink>
-          <StoryLink href="/" className="focus-ring">
-            ← Home
-          </StoryLink>
-        </nav>
-        <h1 className={styles.heading}>Blog.</h1>
-        <ul className={styles.posts}>
-          {BLOG_POSTS.map((post) => (
-            <li key={post.slug}>
-              <StoryLink
-                href={`/blog/${post.slug}`}
-                className={`${styles.post} focus-ring`}
-              >
-                <time dateTime={post.date} className={styles.date}>
-                  {formatBlogDate(post.date)}
-                </time>
-                <h2>{post.title}</h2>
-                <p>{post.description}</p>
-                <span className={styles.read}>
-                  Read post <span aria-hidden="true">↗</span>
-                </span>
-              </StoryLink>
-            </li>
-          ))}
-        </ul>
-      </main>
-    </>
+    <main className="pb-20">
+      <div className="flex items-center justify-between gap-6 py-[clamp(3rem,7vw,6rem)]">
+        <h1 className="shrink-0 text-[clamp(3.2rem,10vw,8rem)] leading-none font-medium tracking-[-.06em]">
+          {BOOK.title}
+        </h1>
+        <RacingLine className="hidden h-[clamp(5rem,12vw,10rem)] min-w-0 flex-1 text-sky sm:block" />
+      </div>
+      <PostList posts={getPostSummaries()} />
+    </main>
   );
 }
