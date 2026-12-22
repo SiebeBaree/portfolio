@@ -5,8 +5,6 @@ import {
   animate,
   useMotionValue,
   useReducedMotion,
-  useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -19,7 +17,6 @@ import {
   type StageValue,
 } from "./stage-context";
 import {
-  CHAPTER_STOPS,
   EASE_IN_OUT,
   INTRO_DURATION,
   INTRO_HOLD,
@@ -27,11 +24,9 @@ import {
   TOTAL_SCREENS,
 } from "./timeline";
 import type { TravelerId } from "./travelers";
+import { useStagePosition } from "./use-stage-position";
 
 type SlotEntry = { id: TravelerId; stop: Stop; element: HTMLElement };
-
-/** Takes the steps out of wheel scrolling without ever overshooting. */
-const SCROLL_SPRING = { stiffness: 400, damping: 40, mass: 1 };
 
 /**
  * The hero and chapters share one pinned viewport. It is a tall
@@ -48,13 +43,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const reduceMotion = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: section,
-    offset: ["start start", "end end"],
-  });
-  const screens = useTransform(scrollYProgress, (p) => p * TOTAL_SCREENS);
-  const smoothScreens = useSpring(screens, SCROLL_SPRING);
-  const position = reduceMotion ? screens : smoothScreens;
+  const { position, restored } = useStagePosition(section);
 
   const intro = useMotionValue(0);
   const morph = useTransform(position, [0, MORPH_SCREENS], [0, 1]);
@@ -104,22 +93,6 @@ export function Stage({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // A page restored halfway down starts there instead of scrolling to it.
-  // The browser puts the scroll back in the first moments after the page
-  // mounts, before a visitor can have scrolled.
-  const [restored, setRestored] = useState(false);
-  useEffect(() => {
-    const stop = screens.on("change", (value) => {
-      smoothScreens.jump(value);
-      setRestored(true);
-    });
-    const timer = setTimeout(stop, 300);
-    return () => {
-      stop();
-      clearTimeout(timer);
-    };
-  }, [screens, smoothScreens]);
-
   // Play the load intro once. A page restored halfway down skips it.
   useEffect(() => {
     if (!ready) return;
@@ -154,13 +127,6 @@ export function Stage({ children }: { children: React.ReactNode }) {
           className="absolute"
           style={{ top: `${(MORPH_SCREENS + 0.1) * 100}svh` }}
         />
-        {CHAPTER_STOPS.map((stop) => (
-          <div
-            key={stop}
-            className="absolute inset-x-0 h-px snap-start snap-always"
-            style={{ top: `${stop * 100}svh` }}
-          />
-        ))}
         <div ref={screen} className="sticky top-0 h-svh overflow-hidden">
           <StageContext
             value={{ intro, morph, story, layout, ready, registerSlot }}
