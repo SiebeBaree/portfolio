@@ -26,18 +26,43 @@ export const STORY_SCREENS = CHAPTER_SPANS.at(-1)?.end ?? 0;
 export const TOTAL_SCREENS = MORPH_SCREENS + STORY_SCREENS;
 
 /**
- * Where scrolling settles on each chapter when it ends nearby, in screens
- * from the top of the stage. A fifth in: the pull then reaches back over the
- * moment the card arrives, and a small scroll back does not flip it away.
+ * Where the page rests on each chapter, in screens from the top of the stage.
+ * Past the middle, so a light push moves on while a small scroll back does
+ * not flip the card away.
  */
-export const CHAPTER_STOPS: readonly number[] = CHAPTER_SPANS.map(
-  ({ start, end }) => MORPH_SCREENS + start + (end - start) * 0.2,
+const CHAPTER_STOPS: readonly number[] = CHAPTER_SPANS.map(
+  ({ start, end }) => MORPH_SCREENS + start + (end - start) * 0.6,
 );
 
 /** Index of the chapter that holds the stage at a story position. */
 export function chapterAt(story: number): number {
   const index = CHAPTER_SPANS.findIndex(({ end }) => story < end);
   return index === -1 ? CHAPTERS.length - 1 : index;
+}
+
+/**
+ * The part of the page a scroll position is in: a chapter index, -1 for the
+ * hero before them and CHAPTERS.length for the page below the stage.
+ */
+export function partAt(screens: number): number {
+  if (screens < MORPH_SCREENS) return -1;
+  if (screens >= TOTAL_SCREENS) return CHAPTERS.length;
+  return chapterAt(screens - MORPH_SCREENS);
+}
+
+/**
+ * Where the stage stands for a scroll position, given the part the push
+ * started in. A push brings on the next chapter right away and after that the
+ * stage trails the scroll by one, so running a little too far never skips a
+ * chapter. The hero and the page below are never held back.
+ */
+export function standAt(from: number, screens: number): number {
+  const reached = partAt(screens);
+  const direction = Math.sign(reached - from);
+  if (direction === 0 || !(reached in CHAPTER_STOPS)) return screens;
+
+  const shown = reached === from + direction ? reached : reached - direction;
+  return CHAPTER_STOPS[shown] ?? screens;
 }
 
 /** Share of the morph the name waits out while the portrait clears its path. */
