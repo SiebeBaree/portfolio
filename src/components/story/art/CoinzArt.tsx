@@ -4,30 +4,33 @@ const STACK = [57, 47, 37, 27, 17, 0] as const;
 /** The original Coinz icon stacked at the angle of the game poster. */
 export function CoinzArt() {
   return (
-    <div className="relative aspect-square w-[min(30cqw,42cqh)] rotate-[22deg]">
-      {STACK.map((top) => (
-        <div
-          key={top}
-          className="absolute w-full -translate-y-1/4"
-          style={{
-            top: `${top}%`,
-            transform:
-              top === 0
-                ? "rotate(-18deg) scaleY(.72)"
-                : "scaleY(.63) rotate(-17deg)",
-          }}
-        >
-          {/* The side of the coin: its outline again, a step lower. */}
-          <svg
-            viewBox="0 0 192 192"
-            className="absolute inset-0 translate-y-[1.5cqw] fill-[#af5a00]"
+    // The shadow lies outside the turn, so it falls the same way as the others.
+    <div className="drop-shadow-[1.6cqw_1.9cqw_0_rgb(0_0_0/.16)]">
+      <div className="relative aspect-square w-[min(30cqw,42cqh)] rotate-[22deg]">
+        {STACK.map((top) => (
+          <div
+            key={top}
+            className="absolute w-full -translate-y-1/4"
+            style={{
+              top: `${top}%`,
+              transform:
+                top === 0
+                  ? "rotate(-18deg) scaleY(.72)"
+                  : "scaleY(.63) rotate(-17deg)",
+            }}
           >
-            <circle cx="96" cy="96.75" r="93.5" />
-            <circle cx="96" cy="93" r="92.25" />
-          </svg>
-          <Coin className="relative block w-full" />
-        </div>
-      ))}
+            {/* The side of the coin: its outline again, a step lower. */}
+            <svg
+              viewBox="0 0 192 192"
+              className="absolute inset-0 translate-y-[1.5cqw] fill-[#af5a00]"
+            >
+              <circle cx="96" cy="96.75" r="93.5" />
+              <circle cx="96" cy="93" r="92.25" />
+            </svg>
+            <Coin className="relative block w-full" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

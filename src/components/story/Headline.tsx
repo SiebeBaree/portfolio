@@ -8,7 +8,12 @@ import { cn } from "@/lib/cn";
 import { PhraseBox } from "./PhraseBox";
 import { Roll } from "./Roll";
 
-const LEADS = [...new Set(CHAPTERS.map((chapter) => chapter.lead))];
+/**
+ * What stands between the name and the box, with the space before it. A
+ * chapter without a lead puts nothing there, so its phrase follows the name.
+ */
+const leadText = (lead?: string) => (lead ? `\u00a0${lead}` : "");
+const LEADS = [...new Set(CHAPTERS.map(({ lead }) => leadText(lead)))];
 const PHRASES = CHAPTERS.map((chapter) => chapter.phrase);
 const TAILS = [...new Set(CHAPTERS.flatMap(({ tail }) => tail ?? []))];
 
@@ -22,8 +27,8 @@ type HeadlineProps = {
 };
 
 /**
- * The sentence every chapter finishes: the name, a lead that joins it to the
- * phrase, the phrase in a box that takes the colour of its chapter and, for
+ * The sentence every chapter finishes: the name, a lead that can join it to
+ * the phrase, the phrase in a box that takes the colour of its chapter and, for
  * a chapter that reads on into its cards, a tail. It is one line on wide
  * screens and name over box on narrow ones, so swapping chapters never
  * changes its height.
@@ -42,10 +47,10 @@ export function Headline({ chapter, arrived }: HeadlineProps) {
       )}
     >
       <span>
-        <Slot id="siebe" stop="headline" /> <Slot id="baree" stop="headline" />{" "}
+        <Slot id="siebe" stop="headline" /> <Slot id="baree" stop="headline" />
         <Roll
           items={LEADS}
-          active={arrived ? LEADS.indexOf(current.lead) : -1}
+          active={arrived ? LEADS.indexOf(leadText(current.lead)) : -1}
           className={ROLL_CLIP}
         />
       </span>

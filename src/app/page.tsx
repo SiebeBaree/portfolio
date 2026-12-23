@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import portrait from "@/assets/portrait.webp";
-import { Book } from "@/components/blog/Book";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/hero/Hero";
 import { JsonLd } from "@/components/JsonLd";
@@ -79,9 +78,8 @@ export default function Home() {
       <main>
         <Stage>
           <Hero />
-          <Story />
+          <Story posts={getPostSummaries()} />
         </Stage>
-        <Book posts={getPostSummaries()} />
       </main>
       <Footer year={YEAR} />
     </>
