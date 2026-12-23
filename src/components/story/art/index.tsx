@@ -1,21 +1,33 @@
 import type { ComponentType } from "react";
 
+import gymSilhouette from "@/assets/gym-silhouette.webp";
 import gym from "@/assets/gym.webp";
+import kartingSilhouette from "@/assets/karting-silhouette.webp";
 import karting from "@/assets/karting.webp";
 import type { RoleId } from "@/content/roles";
 
 import { CoinzArt } from "./CoinzArt";
 import { EnkryptifyArt } from "./EnkryptifyArt";
-import { Figure } from "./Figure";
+import { GYM_RIBBON, KARTING_RIBBON } from "./ribbon";
+import { WrappedFigure } from "./WrappedFigure";
 
 export const ART = {
   entrepreneur: EnkryptifyArt,
   programmer: CoinzArt,
   driver: () => (
-    <Figure
+    <WrappedFigure
       photo={karting}
+      silhouette={kartingSilhouette}
       alt="Siebe Barée in a racing suit and a white helmet"
+      ribbon={KARTING_RIBBON}
     />
   ),
-  athlete: () => <Figure photo={gym} alt="Siebe Barée in gym clothes" />,
+  athlete: () => (
+    <WrappedFigure
+      photo={gym}
+      silhouette={gymSilhouette}
+      alt="Siebe Barée in gym clothes"
+      ribbon={GYM_RIBBON}
+    />
+  ),
 } satisfies Record<RoleId, ComponentType>;

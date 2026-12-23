@@ -12,95 +12,73 @@ import type { PostSummary } from "@/lib/posts";
 import styles from "./Book.module.css";
 
 /**
- * The posts as a book. Its cover turns around the spine and lands as the
- * title page, facing the contents. Scrolling never turns it. The section
- * spans the page so the frame lines can run through it, the spread inside
- * holds the list and the book.
+ * The last chapter: the newest posts next to a book of all of them. A click
+ * turns its cover around the spine, which lands as the title page facing the
+ * contents. Scrolling never turns it.
  */
 export function Book({ posts }: { posts: readonly PostSummary[] }) {
   const [open, setOpen] = useState(false);
+  const cover = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const opener = useRef<HTMLButtonElement | null>(null);
   /** The year of the newest post, printed on the cover and the title page. */
   const year = posts[0]?.date.slice(0, 4);
 
-  function showBook(button: HTMLButtonElement) {
-    opener.current = button;
-    setOpen(true);
-  }
-
-  function closeBook() {
-    setOpen(false);
-  }
-
+  // Opening moves the focus into the book, closing puts it back on the cover.
   useEffect(() => {
-    if (!open) {
-      opener.current?.focus({ preventScroll: true });
-      return;
-    }
-    const button = closeButton.current;
-    button?.focus({ preventScroll: true });
-    button?.closest("#contents")?.scrollIntoView({ block: "nearest" });
+    if (!open) return;
+    const coverButton = cover.current;
+    closeButton.current?.focus({ preventScroll: true });
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      coverButton?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   return (
-    <section
-      id="writing"
-      className={styles.writing}
-      aria-label="Writing"
-      data-open={open}
-    >
-      <div className={styles.spread}>
-        <div className={styles.recent}>
-          <h2>Writing</h2>
-          {posts.slice(0, 2).map((post) => (
-            <Link key={post.slug} href={`/blog/${post.slug}`}>
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-              {post.title}
-            </Link>
-          ))}
-          <button
-            type="button"
-            aria-controls="contents"
-            aria-expanded={open}
-            onClick={(event) =>
-              open ? closeBook() : showBook(event.currentTarget)
-            }
-          >
-            {open ? "Close the book" : "Open the book"}
-          </button>
-        </div>
+    <div className={styles.writing} data-open={open}>
+      <h3 className="sr-only">Writing</h3>
+      <div className={styles.recent}>
+        {posts.slice(0, 2).map((post) => (
+          <PostLink key={post.slug} post={post} />
+        ))}
+        <Link href="/blog">All writing</Link>
+      </div>
+      <div className={styles.scene}>
         <div className={styles.volume}>
           <div className={styles.contents} id="contents" inert={!open}>
             <div className="flex items-baseline justify-between gap-2">
-              <h2>Contents</h2>
-              <button type="button" ref={closeButton} onClick={closeBook}>
+              <h4>Contents</h4>
+              <button
+                type="button"
+                ref={closeButton}
+                onClick={() => setOpen(false)}
+              >
                 Close
               </button>
             </div>
             <div className={styles.pages}>
               {posts.map((post) => (
-                <Link key={post.slug} href={`/blog/${post.slug}`}>
-                  <time dateTime={post.date}>{formatDate(post.date)}</time>
-                  {post.title}
-                </Link>
+                <PostLink key={post.slug} post={post} />
               ))}
             </div>
             <Link href="/blog">All writing</Link>
           </div>
+          <span aria-hidden className={styles.spine}>
+            {BOOK.author}
+          </span>
           <div className={styles.board}>
             <button
               type="button"
+              ref={cover}
               className={styles.cover}
               inert={open}
               aria-expanded={open}
               aria-controls="contents"
-              onClick={(event) => showBook(event.currentTarget)}
+              onClick={() => setOpen(true)}
             >
               <CoverFrame />
               <span className="sr-only">Open the book</span>
@@ -122,7 +100,16 @@ export function Book({ posts }: { posts: readonly PostSummary[] }) {
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  );
+}
+
+function PostLink({ post }: { post: PostSummary }) {
+  return (
+    <Link href={`/blog/${post.slug}`}>
+      <time dateTime={post.date}>{formatDate(post.date)}</time>
+      {post.title}
+    </Link>
   );
 }
 

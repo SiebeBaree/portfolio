@@ -3,10 +3,12 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { Book } from "@/components/blog/Book";
 import { Cofounder } from "@/components/cofounder/Cofounder";
 import { EASE_OUT } from "@/components/stage/timeline";
-import { COFOUNDER_INDEX } from "@/content/chapters";
+import { COFOUNDER_INDEX, WRITING_INDEX } from "@/content/chapters";
 import { ROLES } from "@/content/roles";
+import type { PostSummary } from "@/lib/posts";
 
 import { RoleCard } from "./RoleCard";
 
@@ -16,6 +18,7 @@ const WIPE = { duration: 0.72, ease: EASE_OUT };
 const DEPTH = { covered: "-10%", shown: "0%", waiting: "16%" } as const;
 
 type DeckProps = {
+  posts: readonly PostSummary[];
   /** Index of the chapter on stage. */
   active: number;
   /** False while the deck is still sliding in, which keeps it untouchable. */
@@ -24,10 +27,11 @@ type DeckProps = {
 
 /**
  * One frame that never moves, with a layer per chapter stacked inside it: a
- * card for every role, then the co-founder card. Moving on wipes the next
- * layer up over the current one and reversing the scroll wipes it away.
+ * card for every role, the co-founder card and the book of posts. Moving on
+ * wipes the next layer up over the current one and reversing the scroll wipes
+ * it away.
  */
-export function Deck({ active, live }: DeckProps) {
+export function Deck({ posts, active, live }: DeckProps) {
   return (
     <div className="relative isolate size-full">
       {ROLES.map((role, index) => (
@@ -37,6 +41,9 @@ export function Deck({ active, live }: DeckProps) {
       ))}
       <Layer index={COFOUNDER_INDEX} top={active} live={live}>
         <Cofounder active={active === COFOUNDER_INDEX} />
+      </Layer>
+      <Layer index={WRITING_INDEX} top={active} live={live}>
+        <Book posts={posts} />
       </Layer>
     </div>
   );

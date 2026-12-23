@@ -7,16 +7,18 @@ import { useStage } from "@/components/stage/stage-context";
 import { STORY_SCREENS } from "@/components/stage/timeline";
 import { useChapter } from "@/components/stage/use-chapter";
 import { CHAPTERS } from "@/content/chapters";
+import type { PostSummary } from "@/lib/posts";
 
 import { Deck } from "./Deck";
 import { Headline } from "./Headline";
 import { Rule } from "./Rule";
 
 const SUMMARY = CHAPTERS.map(
-  ({ lead, phrase }) => `Siebe Barée ${lead} ${phrase}.`,
+  ({ lead, phrase }) =>
+    `${["Siebe Barée", lead, phrase].filter(Boolean).join(" ")}.`,
 ).join(" ");
 
-export function Story() {
+export function Story({ posts }: { posts: readonly PostSummary[] }) {
   const { morph, story } = useStage();
   const chapter = useChapter();
   const [arrived, setArrived] = useState(false);
@@ -49,7 +51,7 @@ export function Story() {
             pointerEvents: arrived ? "auto" : "none",
           }}
         >
-          <Deck active={chapter} live={arrived} />
+          <Deck posts={posts} active={chapter} live={arrived} />
         </motion.div>
         <Rule style={{ y: deckY }} />
       </div>

@@ -3,7 +3,7 @@ import { ROLES } from "./roles";
 type Chapter = {
   id: string;
   /** Joins the name to the phrase: "Siebe Barée <lead> <phrase>". */
-  lead: string;
+  lead?: string;
   phrase: string;
   /** Carries the sentence on into what the chapter shows: "<phrase> <tail>". */
   tail?: string;
@@ -35,6 +35,15 @@ export const CHAPTERS: readonly Chapter[] = [
     shade: "#45d3b4",
     screens: 1,
   },
+  {
+    id: "writing",
+    phrase: "writes",
+    // The paper of the book.
+    hue: "#f0ede3",
+    shade: "#d9d4c4",
+    screens: 1,
+  },
 ];
 
 export const COFOUNDER_INDEX = ROLES.length;
+export const WRITING_INDEX = COFOUNDER_INDEX + 1;
