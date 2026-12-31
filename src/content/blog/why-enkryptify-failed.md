@@ -1,5 +1,6 @@
 ---
 title: "Why Enkryptify failed"
+searchTitle: "Why my startup Enkryptify failed"
 slug: why-enkryptify-failed
 date: 2026-10-14
 description: "What went wrong in a year of building Enkryptify and what I'd do differently next time."
