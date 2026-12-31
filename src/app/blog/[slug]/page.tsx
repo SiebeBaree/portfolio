@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { BackButton } from "@/components/blog/BackButton";
+import { PostList } from "@/components/blog/PostList";
 import { Prose } from "@/components/blog/Prose";
 import { JsonLd } from "@/components/JsonLd";
 import { OPEN_GRAPH, PERSON_ID, SITE } from "@/content/site";
 import { formatDate } from "@/lib/format-date";
-import { getPosts } from "@/lib/posts";
+import { getNextPosts, getPosts } from "@/lib/posts";
 
 type PostPageProps = { params: Promise<{ slug: string }> };
 
@@ -28,7 +29,7 @@ export async function generateMetadata(
   const post = await findPost(props);
 
   return {
-    title: `${post.title} | Siebe Barée`,
+    title: `${post.searchTitle} | Siebe Barée`,
     description: post.description,
     authors: [{ name: SITE.name, url: SITE.url }],
     alternates: {
@@ -42,6 +43,7 @@ export async function generateMetadata(
       description: post.description,
       url: `/blog/${post.slug}`,
       publishedTime: post.date,
+      modifiedTime: post.updated,
       authors: [SITE.url],
     },
   };
@@ -60,6 +62,8 @@ export default async function PostPage(props: PostPageProps) {
           headline: post.title,
           description: post.description,
           datePublished: post.date,
+          dateModified: post.updated,
+          image: `${url}/opengraph-image`,
           url,
           mainEntityOfPage: url,
           author: {
@@ -73,9 +77,10 @@ export default async function PostPage(props: PostPageProps) {
       <article>
         <div className="flex items-baseline justify-between">
           <BackButton />
-          <time dateTime={post.date} className="text-ash">
-            {formatDate(post.date)}
-          </time>
+          <p className="text-ash">
+            {post.updated !== post.date && "Updated "}
+            <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+          </p>
         </div>
         <h1 className="mt-8 mb-[clamp(2rem,6svh,3.5rem)] text-[clamp(2.25rem,5.4vw,4.25rem)] leading-[1.02] font-medium tracking-[-0.04em]">
           {post.title}
@@ -83,6 +88,9 @@ export default async function PostPage(props: PostPageProps) {
         <Prose markdown={post.body} />
         <BackButton className="mt-[clamp(3rem,9svh,5rem)] inline-block" />
       </article>
+      <section aria-label="Read next" className="mt-[clamp(3rem,9svh,5rem)]">
+        <PostList posts={getNextPosts(post.slug)} />
+      </section>
     </main>
   );
 }

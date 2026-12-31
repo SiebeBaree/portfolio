@@ -1,5 +1,6 @@
 ---
 title: "My take on getting a software engineering job in Belgium"
+searchTitle: "Getting a software engineering job in Belgium"
 slug: getting-a-software-engineering-job-in-belgium
 date: 2026-09-15
 description: "What helped me get my first software engineering job in Belgium and what I look for when hiring developers."

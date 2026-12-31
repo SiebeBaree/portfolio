@@ -16,6 +16,13 @@ function startAnalytics(key: string) {
       autocapture: false,
       disable_session_recording: true,
       disable_surveys: true,
+      // Open any page with ?skip-analytics once per browser to keep your own
+      // visits out of the numbers. PostHog remembers it there.
+      loaded: (client) => {
+        if (new URLSearchParams(location.search).has("skip-analytics")) {
+          client.opt_out_capturing();
+        }
+      },
     }),
   );
 }

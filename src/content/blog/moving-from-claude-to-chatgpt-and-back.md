@@ -1,5 +1,6 @@
 ---
 title: "My thoughts after moving from Claude to ChatGPT and back"
+searchTitle: "Claude vs ChatGPT for coding"
 slug: moving-from-claude-to-chatgpt-and-back
 date: 2026-10-06
 description: "Why I left Claude for ChatGPT, why I came back and why I'm pretty sure I'm staying this time."
